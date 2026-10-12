@@ -28,7 +28,9 @@ return {
   "neovim/nvim-lspconfig",
   opts = {
     servers = {
-      mojo = {},
+      -- nvim logs all server stderr at ERROR level; the default tracing
+      -- output is what balloons lsp.log.
+      mojo = { cmd = { "mojo-lsp-server", "--log=error" } },
       ["*"] = {
         keys = {
           { "<c-k>", false, mode = "i" },

@@ -32,7 +32,7 @@ return {
         vim.lsp.stop_client(c.id, true)
       end
 
-      local cmd = { "mojo-lsp-server" }
+      local cmd = { "mojo-lsp-server", "--log=error" }
       for _, d in ipairs(includes) do
         table.insert(cmd, "-I")
         table.insert(cmd, d)

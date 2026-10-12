@@ -1,34 +1,31 @@
 return {
   "Vigemus/iron.nvim",
-  event = "VeryLazy",
   keys = {
-    -- Send Visual Selection (Отправить выделенное + показать окно)
+    -- Send Visual Selection (Отправить выделенное)
     {
       "<leader>cr",
       function()
-        local iron = require("iron.core")
-        iron.visual_send()
-        -- Опционально: можно раскомментировать строку ниже, чтобы фокус прыгал в терминал
-        -- iron.focus_on_save()
+        require("iron.core").visual_send()
       end,
       mode = { "v" },
       desc = "Send Visual to REPL",
     },
-    -- Send Current Line (Отправить строку + показать окно)
+    -- Send Current Line (Отправить строку)
     {
       "<leader>cr",
       function()
-        local iron = require("iron.core")
-        iron.send_line()
+        require("iron.core").send_line()
       end,
       mode = { "n" },
       desc = "Send Line to REPL",
     },
     -- Toggle REPL (Показать/Скрыть окно без потери данных)
+    -- core.repl_toggle_handler не существует; IronRepl -> core.repl_for,
+    -- а config.visibility по умолчанию iron.visibility.toggle
     {
       "<leader>rs",
       function()
-        require("iron.core").repl_toggle_handler()
+        vim.cmd("IronRepl")
       end,
       mode = { "n" },
       desc = "Toggle REPL",
@@ -43,13 +40,19 @@ return {
       desc = "Restart REPL",
     },
     -- Focus REPL (Переключить фокус туда-сюда)
+    -- В буфере репла filetype == "iron" (config.repl_filetype), поэтому
+    -- focus_on("iron") пытался бы создать новый репл и падал.
     {
       "<leader>rf",
       function()
-        require("iron.core").focus_on(vim.bo.filetype)
+        if vim.bo.filetype == "iron" then
+          vim.cmd("wincmd p")
+        else
+          require("iron.core").focus_on(vim.bo.filetype)
+        end
       end,
       mode = { "n" },
-      desc = "Focus REPL",
+      desc = "Focus/unfocus REPL",
     },
   },
   config = function()
@@ -62,25 +65,24 @@ return {
         -- Окно просто скрывается. Чтобы вернуть его, нажми <leader>rs
         scratch_repl = false,
 
-        -- Открывать справа вертикально, занимая 40%
+        -- Открывать справа вертикально, занимая 40% ширины
         repl_open_cmd = view.split.vertical.botright(0.40),
+
+        -- setup() копирует в config только ключи из opts.config,
+        -- на верхнем уровне этот флаг молча игнорировался
+        ignore_blank_lines = true,
 
         repl_definition = {
           python = {
-            -- Используем ipython для красоты (если есть), иначе python3
-            command = function(meta)
-              local filename = vim.api.nvim_buf_get_name(meta.current_bufnr)
-              -- Если используешь uv, оставляем твою команду
-              return { "uv", "run", "--with", "ipython", "ipython", "--no-autoindent", "-i" }
-            end,
+            command = { "uv", "run", "--with", "ipython", "ipython", "--no-autoindent" },
             format = require("iron.fts.common").bracketed_paste_python,
           },
         },
       },
+      -- highlight читается из верхнего уровня (core.lua:793)
       highlight = {
         italic = true,
       },
-      ignore_blank_lines = true,
     })
   end,
 }
