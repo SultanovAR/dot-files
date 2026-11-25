@@ -1,0 +1,91 @@
+# herdr config — ported from ~/.config/tmux/tmux.conf
+# Apply: herdr config check && herdr server reload-config   (or prefix R)
+# See every active binding inside herdr: prefix ?
+
+onboarding = false
+
+[theme]
+name = "terminal"
+auto_switch = false
+
+[ui]
+# tmux `status off` equivalent: no tab row with one tab, no sidebar rail
+hide_tab_bar_when_single_tab = true
+# Sidebar is the agent status board; prefix b collapses it to zero width.
+sidebar_start_collapsed = false
+sidebar_collapsed_mode = "hidden"
+status_indicators = "symbols"       # distinct glyphs for blocked / working / done / idle
+agent_panel_sort = "priority"       # agents that need you or are done float to the top
+# tmux `c` creates a window immediately, no name prompt
+prompt_new_tab_name = false
+
+# One tab per agent: show its name (tab label, which the tab-status plugin prefixes with
+# the status symbol) and what Claude says it's working on.
+[ui.sidebar.agents]
+rows = [["tab"], ["terminal_title_stripped"]]
+
+[ui.sound]
+enabled = false
+
+# macOS notification when an agent in another tab finishes or needs input.
+[ui.toast]
+delivery = "system"
+
+[keys]
+# C-b, not tmux's C-a, so herdr can run inside tmux without the two fighting over the prefix.
+prefix = "ctrl+b"
+
+# ── Panes ────────────────────────────────────────────────────────────────────
+split_vertical   = "prefix+v"                           # tmux v  (side by side)
+split_horizontal = "prefix+s"                           # tmux s  (stacked)
+close_pane       = ["prefix+x", "prefix+d", "prefix+q"] # tmux d / q
+zoom             = "prefix+z"
+focus_pane_left  = "prefix+h"
+focus_pane_down  = "prefix+j"
+focus_pane_up    = "prefix+k"
+focus_pane_right = "prefix+l"
+resize_pane_left  = "prefix+<"
+resize_pane_right = "prefix+>"
+resize_pane_down  = "prefix+minus"                      # was herdr's split key
+resize_pane_up    = "prefix+plus"
+# shift+h / shift+l are tabs and shift+j / shift+k are spaces (below), so swaps are unbound.
+swap_pane_left  = ""
+swap_pane_right = ""
+swap_pane_down  = ""
+swap_pane_up    = ""
+
+# ── Spaces & agents ──────────────────────────────────────────────────────────
+# One-shot:  prefix+shift+j/k = next/prev space, prefix+ctrl+j/k = next/prev agent (across spaces)
+# Sticky:    prefix+w enters navigate mode: hjkl = panes, J/K = spaces, Esc to leave
+next_workspace          = "prefix+shift+j"
+previous_workspace      = "prefix+shift+k"
+next_agent              = "prefix+ctrl+j"
+previous_agent          = "prefix+ctrl+k"
+navigate_workspace_down = "shift+j"
+navigate_workspace_up   = "shift+k"
+
+# ── Tabs (tmux windows) ──────────────────────────────────────────────────────
+new_tab      = "prefix+c"
+rename_tab   = "prefix+comma"                           # tmux ,
+previous_tab = ["prefix+p", "prefix+shift+h"]           # tmux H
+next_tab     = ["prefix+n", "prefix+shift+l"]           # tmux L
+close_tab    = ["prefix+shift+x", "prefix+ampersand"]   # tmux default &
+
+# ── Copy mode ────────────────────────────────────────────────────────────────
+copy_mode = ["prefix+[", "prefix+esc"]                  # tmux [ / Escape
+
+# ── Session ──────────────────────────────────────────────────────────────────
+detach           = "prefix+shift+d"                     # tmux D
+reload_config    = "prefix+shift+r"                     # tmux R
+# Defaults moved out of the way of the tmux keys above:
+settings         = "prefix+shift+s"                     # was prefix+s
+close_workspace  = "prefix+shift+q"                     # was prefix+shift+d
+
+# ── Agents ───────────────────────────────────────────────────────────────────
+# prefix a: prompt for a name, open a tab with it, start Claude Code there.
+[[keys.command]]
+key = "prefix+a"
+type = "popup"
+command = "/Users/azatsultanov/.config/herdr/new-agent.sh"
+width = 44
+height = 5

@@ -1,0 +1,22 @@
+id = "local.tab-status"
+name = "Tab status"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Prefix each tab name with its agent status: ◐ working, ! needs input, ✓ done, ○ idle"
+platforms = ["macos", "linux"]
+
+[[startup]]
+command = ["sh", "tab-status.sh"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["sh", "tab-status.sh"]
+
+[[events]]
+on = "pane.agent_detected"
+command = ["sh", "tab-status.sh"]
+
+# Re-adds the symbol after a manual rename; our own renames cause one extra no-op run.
+[[events]]
+on = "tab.renamed"
+command = ["sh", "tab-status.sh"]
