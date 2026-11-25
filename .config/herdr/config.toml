@@ -86,6 +86,6 @@ close_workspace  = "prefix+shift+q"                     # was prefix+shift+d
 [[keys.command]]
 key = "prefix+a"
 type = "popup"
-command = "/Users/azatsultanov/.config/herdr/new-agent.sh"
+command = "$HOME/.config/herdr/new-agent.sh"
 width = 44
 height = 5
