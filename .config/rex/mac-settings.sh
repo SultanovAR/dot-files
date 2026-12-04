@@ -16,7 +16,8 @@ SAVE='
 import plistlib, sys
 raw = sys.stdin.buffer.read()
 prefs = plistlib.loads(raw) if raw.strip() else {}
-state_prefixes = ("NSWindow Frame", "SU", "RexSync.", "rex.", "Onboarding.", "Shortcuts.")
+# NS* is macOS window/panel state (window frames, the color picker), not a choice.
+state_prefixes = ("NS", "SU", "RexSync.", "rex.", "Onboarding.", "Shortcuts.")
 state_keys = {
     "Workspace.programActivitySeen", "Workspace.lastFocusedSession",
     "Workspace.launchKeyboardLayoutID", "Workspace.activityGroupingResetToPriority",
