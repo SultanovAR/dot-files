@@ -31,23 +31,33 @@ rex.action{
   category = "Agents",
   keywords = "claude agent new tab herdr",
   run = function(ctx, args)
-    local name = args and args.name
-    if not name or name == "" then
-      name = rex.ui.input{ title = "Agent name", placeholder = "fix-login" }
-    end
-    if not name or name == "" then return end
-
     local cwd = os.getenv("HOME")
     local ok, proc = pcall(rex.block.call, "com.superlogical.terminal", "process", {})
     if ok and proc and proc.foreground and proc.foreground.cwd then
       cwd = proc.foreground.cwd
     end
 
+    -- From the CLI with a name: open the tab already named.
+    local name = args and args.name
+    if name and name ~= "" then
+      rex.session.new_window{
+        window_label = name,
+        layout = rex.layout.block{
+          flavor = "com.superlogical.terminal.shell",
+          options = { cwd = cwd, initial_input = "claude\r" },
+        },
+      }
+      return
+    end
+
+    -- From the key: the new tab asks for the name itself, in the terminal font
+    -- (Rex's palette prompt has no size setting). See new-agent.sh.
+    -- The leading space keeps the command out of zsh history.
     rex.session.new_window{
-      window_label = name,
+      window_label = "new agent",
       layout = rex.layout.block{
         flavor = "com.superlogical.terminal.shell",
-        options = { cwd = cwd, initial_input = "claude\r" },
+        options = { cwd = cwd, initial_input = " ~/.config/rex/new-agent.sh\r" },
       },
     }
   end,
