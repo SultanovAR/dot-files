@@ -49,8 +49,6 @@ automatically-unhide-macos-hidden-apps = true
 #
 #
 #
-# Notify Sketchybar about workspace change and update icons
-exec-on-workspace-change = ['/bin/bash', '-c', 'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE && ~/.config/sketchybar/plugins/update_workspace_icons.sh']
 
 # Possible values: (qwerty|dvorak)
 # See https://nikitabobko.github.io/AeroSpace/guide#key-mapping
@@ -170,8 +168,18 @@ alt-shift-k = ['join-with up', 'mode main']
 alt-shift-l = ['join-with right', 'mode main']
 
 # Default space
+# 1 agents (Rex) · 2 chat · 3 browser · 4 code (Ghostty + nvim) · 5 calendar + mail · 6 music · 7 spare
+# A rule for an app that isn't installed does nothing, so the same file works on
+# the work laptop (Slack) and the personal Mac (Telegram).
+
+# 1 — agents
 [[on-window-detected]]
-if.app-id = 'com.spotify.client'
+if.app-id = 'com.superlogical.rex'
+run = ['layout tiling', 'move-node-to-workspace 1']
+
+# 2 — chat
+[[on-window-detected]]
+if.app-id = 'com.tinyspeck.slackmacgap'
 run = ['layout tiling', 'move-node-to-workspace 2']
 
 [[on-window-detected]]
@@ -179,12 +187,32 @@ if.app-id = 'ru.keepcoder.Telegram'
 run = ['layout tiling', 'move-node-to-workspace 2']
 
 [[on-window-detected]]
+if.app-id = 'org.telegram.desktop'
+run = ['layout tiling', 'move-node-to-workspace 2']
+
+# 3 — browser
+[[on-window-detected]]
 if.app-id = 'com.apple.Safari'
 run = ['layout tiling', 'move-node-to-workspace 3']
 
+# 4 — code
 [[on-window-detected]]
-if.app-id = 'com.openai.chat'
+if.app-id = 'com.mitchellh.ghostty'
 run = ['layout tiling', 'move-node-to-workspace 4']
+
+# 5 — calendar + mail
+[[on-window-detected]]
+if.app-id = 'com.apple.iCal'
+run = ['layout tiling', 'move-node-to-workspace 5']
+
+[[on-window-detected]]
+if.app-id = 'com.apple.mail'
+run = ['layout tiling', 'move-node-to-workspace 5']
+
+# 6 — music
+[[on-window-detected]]
+if.app-id = 'com.spotify.client'
+run = ['layout tiling', 'move-node-to-workspace 6']
 
 
 # force certain workspaces to certain monitors
