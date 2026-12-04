@@ -6,7 +6,7 @@
 -- Rex's own ⌘ defaults do most of the work; this file only adds what's missing.
 --
 --   shift+cmd+a      new agent (custom, below)
---   cmd+u            scroll history (custom, below; Rex copy mode is also shift+cmd+c)
+--   cmd+u            copy mode (custom; also shift+cmd+c)
 --   cmd+k            switch session
 --   cmd+.            Activity: agents by priority
 --   cmd+1…9          go to tab
@@ -64,32 +64,10 @@ rex.action{
 }
 rex.bind("shift+cmd+a", "new_agent")
 
--- ── Scroll history: one key for every program ────────────────────────────────
--- Claude Code in fullscreen mode keeps its history to itself, so Rex's copy mode
--- can't see it. There, cmd+u opens Claude's own transcript (ctrl+o):
---   ctrl+u / ctrl+d half page, j / k line, g / G top / bottom, q leaves.
--- Everywhere else (shells, Claude in /tui classic) it opens Rex's copy mode:
---   vim motions, / search, v / V select, y copies, q leaves.
-local TERMINAL = "com.superlogical.terminal"
-rex.action{
-  name = "history",
-  title = "Scroll History",
-  description = "Claude Code fullscreen: open its transcript. Anything else: Rex copy mode.",
-  category = "Agents",
-  keywords = "scroll history copy mode transcript claude",
-  run = function(ctx)
-    local okp, proc = pcall(rex.block.call, TERMINAL, "process", {})
-    local okm, modes = pcall(rex.block.call, TERMINAL, "modes", {})
-    local claude = okp and proc and proc.foreground and proc.foreground.name == "claude"
-    local fullscreen = okm and modes and modes.screen == "alternate"
-    if claude and fullscreen then
-      rex.client.queue("pane.send_key", { key = "ctrl+o" })
-    else
-      rex.client.queue("pane.copy_mode.enter")
-    end
-  end,
-}
-rex.bind("cmd+u", "history")
+-- ── Copy mode: vim motions, / search, v / V select, y copies, q leaves ───────
+-- Scrolls the terminal's history. Claude Code only puts its dialogue there in
+-- classic mode (/tui classic); in fullscreen mode it keeps it to itself.
+rex.bind("cmd+u", "pane.copy_mode.enter")
 
 -- ── Panes: vim directions (⌘H is macOS Hide, ⌥ is AeroSpace, so ⌃⌘) ─────────
 rex.bind("ctrl+cmd+h", "pane.focus", { direction = "left" })
