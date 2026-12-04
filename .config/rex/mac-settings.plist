@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Workspace.activityGrouping</key>
+	<string>priority</string>
+	<key>Workspace.appearance</key>
+	<string>dark</string>
+	<key>Workspace.darkThemeID</key>
+	<string>whitby-bay</string>
+	<key>Workspace.interfaceStyle</key>
+	<string>blendTheme</string>
+	<key>Workspace.lightThemeID</key>
+	<string>merino-light</string>
+	<key>Workspace.paneDensity</key>
+	<string>compact</string>
+	<key>Workspace.paneHeaderVisibility</key>
+	<string>never</string>
+	<key>Workspace.showsPaneHeaders</key>
+	<false/>
+	<key>Workspace.sidebarCollapsed</key>
+	<false/>
+	<key>Workspace.sidebarPosition</key>
+	<string>right</string>
+	<key>Workspace.tabBarEdge</key>
+	<string>top</string>
+	<key>Workspace.tabIconTintMode</key>
+	<string>off</string>
+	<key>Workspace.tabStyle</key>
+	<string>horizontal</string>
+</dict>
+</plist>
