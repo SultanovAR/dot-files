@@ -1,0 +1,12 @@
+# macOS apps and fonts for the terminal setup (Rex, AeroSpace, Ghostty).
+#   brew bundle --file ~/setup/Brewfile
+# Already-installed items are skipped, so it's safe to re-run.
+#
+# Rex isn't on Homebrew: install it from https://www.superlogical.com/rex/docs/installation
+# then restore its look:  quit Rex, run ~/.config/rex/mac-settings.sh apply, open Rex.
+
+tap "nikitabobko/tap"
+
+cask "nikitabobko/tap/aerospace"
+cask "ghostty"
+cask "font-go-mono-nerd-font" # Rex and Ghostty both use GoMono Nerd Font
