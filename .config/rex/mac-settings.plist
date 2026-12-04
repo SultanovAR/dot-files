@@ -91,12 +91,16 @@
 	<string>blendTheme</string>
 	<key>Workspace.lightThemeID</key>
 	<string>merino-light</string>
+	<key>Workspace.notificationPosition</key>
+	<string>top-right</string>
 	<key>Workspace.paneDensity</key>
 	<string>compact</string>
 	<key>Workspace.paneHeaderVisibility</key>
 	<string>never</string>
 	<key>Workspace.showsPaneHeaders</key>
 	<false/>
+	<key>Workspace.showsProgramStatusInTabs</key>
+	<true/>
 	<key>Workspace.sidebarCollapsed</key>
 	<false/>
 	<key>Workspace.sidebarPosition</key>
