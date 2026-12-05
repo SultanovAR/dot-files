@@ -114,7 +114,7 @@
 	<key>Workspace.terminalCursorStyleForced</key>
 	<false/>
 	<key>Workspace.terminalFontName</key>
-	<string>GoMono Nerd Font Mono</string>
+	<string>Menlo</string>
 	<key>Workspace.terminalFontPointSize</key>
 	<real>20.0</real>
 	<key>Workspace.terminalImproveTextContrast</key>
