@@ -6,6 +6,16 @@ export PATH="$HOME/.pixi/bin:$PATH"
 
 alias config='/usr/bin/git --git-dir=$HOME/.store_configs/ --work-tree=$HOME'
 
+# `nvim --clean` skips the config, so hand it the Russian-layout helpers
+# (normal mode and :w / :q work in the Russian layout). Plain `nvim` is unchanged.
+nvim() {
+  if (( ${@[(Ie)--clean]} )); then
+    command nvim -c "luafile $HOME/.config/nvim/layout.lua" "$@"
+  else
+    command nvim "$@"
+  fi
+}
+
 # zsh-vi-mode clobbers any zle widgets bound BEFORE it loads.
 # ZVM_INIT_MODE=sourcing makes zvm init at source-time (top scope) instead of
 # inside a precmd function. Without this, sourcing autosuggestions from
