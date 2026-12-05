@@ -18,6 +18,10 @@ Before proposing anything, find out and report briefly:
 
 - **What inputs can occur.** Check the producers of the data, not only its
   type. Do not design for a case until you have shown it is reachable.
+- **How the input varies.** Take samples that differ the way real input
+  differs: other periods, other kinds, unusual cases. Read the producer's
+  change notes and known issues. A form missing from the sample is not shown
+  to be impossible; the code meets it with a clear error, not a guess.
 - **What the reference does.** If the change must match another
   implementation, run that implementation and look at its output. Do not
   describe its behaviour from memory.
