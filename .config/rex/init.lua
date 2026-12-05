@@ -13,7 +13,8 @@
 --   cmd+1…9          go to tab
 --   shift+cmd+[ / ]  previous / next tab
 --   cmd+t            new tab
---   cmd+w            close pane (shift+cmd+t reopens it)
+--   cmd+w            close pane, then redraw the Claude it squeezed (custom, below;
+--                    shift+cmd+t reopens a closed pane)
 --   cmd+d            split right       shift+cmd+d      split down
 --   ctrl+cmd+h/j/k/l focus pane (custom)
 --   shift+cmd+enter  zoom pane
@@ -88,6 +89,43 @@ rex.action{
   end,
 }
 rex.bind("cmd+r", "claude_redraw")
+
+-- ── Close a pane, then redraw the Claude it was squeezing ────────────────────
+-- cmd+w closes the focused pane as usual. Claude panes in the same tab that get
+-- wider because of it redraw by themselves (same rules as cmd+r: idle, classic).
+-- Closing a pane with `exit` instead of cmd+w doesn't trigger it; use cmd+r then.
+local TERMINAL = "com.superlogical.terminal"
+local REDRAW = os.getenv("HOME") .. "/.config/rex/claude-redraw.sh"
+rex.action{
+  name = "close_pane",
+  title = "Close Pane",
+  description = "Close the focused pane, then redraw idle classic-mode Claude panes in the tab that got wider.",
+  category = "Agents",
+  keywords = "close pane split claude redraw",
+  run = function(ctx)
+    -- Never let the redraw part stop the pane from closing.
+    pcall(function()
+      local focused = ctx.block_id
+      local blocks = (rex.session.list_blocks{} or {}).blocks or {}
+      local window
+      for _, b in ipairs(blocks) do
+        if b.block_id == focused then window = b.window_id end
+      end
+      for _, b in ipairs(blocks) do
+        if window and b.window_id == window and b.block_id ~= focused
+            and b.creator_name == TERMINAL then
+          local p = rex.block.call(TERMINAL, "process", { block_id = b.block_id })
+          local s = rex.block.call(TERMINAL, "size", { block_id = b.block_id })
+          if p and p.foreground and p.foreground.name == "claude" and s and s.columns then
+            rex.exec.start({ REDRAW, b.block_id, tostring(s.columns) }, { detach = true })
+          end
+        end
+      end
+    end)
+    rex.client.queue("pane.close")
+  end,
+}
+rex.bind("cmd+w", "close_pane")
 
 -- ── Panes: vim directions (⌘H is macOS Hide, ⌥ is AeroSpace, so ⌃⌘) ─────────
 rex.bind("ctrl+cmd+h", "pane.focus", { direction = "left" })

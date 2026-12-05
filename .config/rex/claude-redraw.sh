@@ -9,15 +9,23 @@
 # It does nothing unless Claude is idle in classic mode, so it never cuts off
 # a running task or a question waiting for you. Anything half-typed is lost.
 #
-#   claude-redraw.sh BLOCK_ID
+#   claude-redraw.sh BLOCK_ID              redraw now (cmd+r)
+#   claude-redraw.sh BLOCK_ID OLD_COLUMNS  wait for the layout to settle, then redraw
+#                                          only if the width changed (cmd+w, after a close)
 set -u
 PATH="/usr/bin:/bin:/opt/homebrew/bin:$PATH"
 rex=$(command -v rex ||
   echo "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex")
-b=${1:?usage: claude-redraw.sh BLOCK_ID}
+b=${1:?usage: claude-redraw.sh BLOCK_ID [OLD_COLUMNS]}
+old_cols=${2:-}
 
 call() { "$rex" block call -b "$b" "$@"; }
 claude_running() { [ "$(call process | jq -r '.foreground.name // ""')" = claude ]; }
+
+if [ -n "$old_cols" ]; then
+  sleep 0.8
+  [ "$(call size | jq -r '.columns')" != "$old_cols" ] || exit 0
+fi
 
 claude_running || exit 0
 [ "$(call modes | jq -r '.screen')" = primary ] || exit 0 # fullscreen mode redraws itself
