@@ -7,7 +7,6 @@
 --
 --   shift+cmd+a      new agent (custom, below)
 --   cmd+u            copy mode (custom; also shift+cmd+c)
---   cmd+r            redraw Claude after a resize, classic mode (custom, below)
 --   cmd+k            switch session
 --   cmd+.            Activity: agents by priority
 --   cmd+1…9          go to tab
@@ -71,29 +70,13 @@ rex.bind("shift+cmd+a", "new_agent")
 -- classic mode (/tui classic); in fullscreen mode it keeps it to itself.
 rex.bind("cmd+u", "pane.copy_mode.enter")
 
--- ── Redraw Claude after a resize (classic mode) ──────────────────────────────
--- Quits Claude, clears the mangled text and resumes the same conversation so it
--- prints at the new width. Only acts when Claude is idle. See claude-redraw.sh.
--- Takes cmd+r from Rex's "Refresh Sessions" (still in the command palette).
-rex.action{
-  name = "claude_redraw",
-  title = "Redraw Claude",
-  description = "Classic-mode Claude Code: quit and resume the conversation so it prints at the current width.",
-  category = "Agents",
-  keywords = "claude redraw resize resume refresh classic",
-  run = function(ctx)
-    local r, err = rex.exec(
-      { os.getenv("HOME") .. "/.config/rex/claude-redraw.sh", ctx.block_id },
-      { timeout = 25 })
-    if r == nil then error(err, 0) end
-  end,
-}
-rex.bind("cmd+r", "claude_redraw")
-
 -- ── Close a pane, then redraw the Claude it was squeezing ────────────────────
--- cmd+w closes the focused pane as usual. Claude panes in the same tab that get
--- wider because of it redraw by themselves (same rules as cmd+r: idle, classic).
--- Closing a pane with `exit` instead of cmd+w doesn't trigger it; use cmd+r then.
+-- cmd+w closes the focused pane as usual. Classic-mode Claude (/tui classic)
+-- prints text at the width it had then, so a split leaves it mangled. Claude
+-- panes in the same tab that get wider because of the close quit and resume the
+-- same conversation, which prints it again at the new width. Only an idle
+-- Claude is touched. Closing a pane with `exit` doesn't trigger it.
+-- See claude-redraw.sh.
 local TERMINAL = "com.superlogical.terminal"
 local REDRAW = os.getenv("HOME") .. "/.config/rex/claude-redraw.sh"
 rex.action{

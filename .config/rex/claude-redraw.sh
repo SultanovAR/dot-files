@@ -1,5 +1,6 @@
 #!/bin/sh
-# Re-print a Claude Code conversation at the pane's current width (cmd+r in init.lua).
+# Re-print a Claude Code conversation at the pane's current width.
+# Started by the cmd+w close_pane action in init.lua.
 #
 # Classic mode (/tui classic) prints text once, at the width the pane had then,
 # so a resize leaves it mangled. This does what /exit + claude --resume <id>
@@ -9,9 +10,9 @@
 # It does nothing unless Claude is idle in classic mode, so it never cuts off
 # a running task or a question waiting for you. Anything half-typed is lost.
 #
-#   claude-redraw.sh BLOCK_ID              redraw now (cmd+r)
+#   claude-redraw.sh BLOCK_ID              redraw now (by hand)
 #   claude-redraw.sh BLOCK_ID OLD_COLUMNS  wait for the layout to settle, then redraw
-#                                          only if the width changed (cmd+w, after a close)
+#                                          only if the width changed (cmd+w)
 set -u
 PATH="/usr/bin:/bin:/opt/homebrew/bin:$PATH"
 rex=$(command -v rex ||
